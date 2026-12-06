@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user workspace metadata without privilege escalation fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "activeBusinessId": { "type": "string", "maxLength": 128 },
+        "referralCode": { "type": "string", "maxLength": 32 },
+        "referredBy": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Private business workspace configuration and branding.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "businessType": { "type": "string", "maxLength": 80 },
+        "logoUrl": { "type": "string", "maxLength": 180000 },
+        "paymentInstructions": { "type": "string", "maxLength": 1200 },
+        "defaultTaxRate": { "type": "number" },
+        "invoicePrefix": { "type": "string", "maxLength": 16 },
+        "nextInvoiceNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessName", "displayName", "country", "currency", "email", "businessType", "defaultTaxRate", "invoicePrefix", "nextInvoiceNumber", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer directory record belonging to a business.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "archived": { "type": "boolean" },
+        "totalInvoiced": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "lastPaymentDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "name", "archived", "totalInvoiced", "totalPaid", "outstandingBalance", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Invoice document with line items and live payment status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "customerAddress": { "type": "string", "maxLength": 300 },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "issueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "dueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["fixed", "percent"] },
+        "discountValue": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "unpaid", "partially_paid", "paid", "overdue", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "paymentInstructions": { "type": "string", "maxLength": 1200 },
+        "shareToken": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "customerId", "customerName", "invoiceNumber", "issueDate", "dueDate", "currency", "items", "subtotal", "discountType", "discountValue", "discountAmount", "taxRate", "taxAmount", "total", "amountPaid", "balanceDue", "status", "shareToken", "createdAt", "updatedAt"]
+    },
+    "SharedInvoice": {
+      "title": "SharedInvoice",
+      "description": "Publicly readable sanitized invoice view excluding customer PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 180000 },
+        "customerLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "issueDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "unpaid", "partially_paid", "paid", "overdue", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "paymentInstructions": { "type": "string", "maxLength": 1200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "invoiceId", "businessName", "customerLabel", "invoiceNumber", "issueDate", "dueDate", "currency", "items", "subtotal", "discountAmount", "taxAmount", "total", "amountPaid", "balanceDue", "status", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Recorded payment entry against an invoice.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "paymentDate": { "type": "string", "maxLength": 20 },
+        "method": { "type": "string", "enum": ["mpesa", "bank_transfer", "cash", "card", "paypal", "other"] },
+        "reference": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "invoiceId", "invoiceNumber", "customerId", "customerName", "amount", "currency", "paymentDate", "method", "createdAt"]
+    },
+    "PaymentReminder": {
+      "title": "PaymentReminder",
+      "description": "Generated WhatsApp or clipboard follow-up reminder log.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "style": { "type": "string", "enum": ["friendly", "due_today", "overdue", "final", "thank_you"] },
+        "channel": { "type": "string", "enum": ["whatsapp", "copy"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "markedSent": { "type": "boolean" },
+        "sentAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "invoiceId", "invoiceNumber", "customerId", "customerName", "style", "channel", "message", "markedSent", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Workspace subscription plan status and upgrade requests.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "planId": { "type": "string", "enum": ["free", "solo", "business"] },
+        "requestedPlanId": { "type": "string", "enum": ["free", "solo", "business"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "status": { "type": "string", "enum": ["active", "pending_payment", "cancelled"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "planId", "billingCycle", "status", "createdAt", "updatedAt"]
+    },
+    "SubscriptionConfig": {
+      "title": "SubscriptionConfig",
+      "description": "Owner-configurable plans, limits, promos, and announcement banner.",
+      "type": "object",
+      "properties": {
+        "plans": { "type": "array" },
+        "announcementBanner": { "type": "string", "maxLength": 300 },
+        "promoCode": { "type": "string", "maxLength": 40 },
+        "promoDescription": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["plans", "updatedAt"]
+    },
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "Contact, feedback, or support request submitted by users or visitors.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "category": { "type": "string", "enum": ["support", "feedback", "billing", "contact"] },
+        "message": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "category", "message", "status", "createdAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Referral attribution record.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredEmail": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["registered", "active"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referredUid", "status", "createdAt"]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Activity audit trail for user actions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "action", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User workspace metadata and referral code."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Business profiles owned by authenticated users."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory entries scoped to owner and business."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Invoices owned by authenticated users."
+    },
+    "/sharedInvoices/{shareToken}": {
+      "schema": { "$ref": "#/entities/SharedInvoice" },
+      "description": "Publicly accessible sanitized invoice snapshots keyed by unguessable share tokens."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Recorded payments against invoices."
+    },
+    "/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/PaymentReminder" },
+      "description": "Generated WhatsApp payment reminders and send status."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "User subscription records and pending plan upgrade requests."
+    },
+    "/subscriptionConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SubscriptionConfig" },
+      "description": "Public pricing plans and owner announcements."
+    },
+    "/supportRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SupportRequest" },
+      "description": "User support tickets, feedback, and landing page contact submissions."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "Referral tracking records."
+    },
+    "/auditEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditEvent" },
+      "description": "Workspace audit log events."
+    }
+  }
+}

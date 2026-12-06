@@ -1,0 +1,6 @@
+{
+  "name": "PAYPILOT",
+  "description": "Get paid. Stop chasing. Create professional invoices, track unpaid bills, and send WhatsApp payment reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
